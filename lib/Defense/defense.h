@@ -1,13 +1,13 @@
 #pragma once
 
 #include<Arduino.h>
-#include<Kicker\kicker.h>
-#include<motor_a\motor_a.h>
-#include<line_include\line.h>
-#include<Ball_senser\ball.h>
-#include<AC\ac.h>
-#include<Cam\Cam.h>
-#include<state\state.h>
+#include"kicker.h"
+#include"motor.h"
+#include"line.h"
+#include"ball.h"
+#include"ac.h"
+#include"cam.h"
+#include"state.h"
 
 extern AC ac;
 extern Cam cam_front;
@@ -21,7 +21,7 @@ extern int ac_tirget;
 extern int color;
 extern int val_max;
 
-class Diffence{
+class Defense{
     private:
         timer Timer;
         int M_time;

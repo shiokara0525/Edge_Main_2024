@@ -1,17 +1,17 @@
-#include<defence.h>
+#include<defense.h>
 
-void Diffence::available_set(){
+void Defense::available_set(){
   go_val = val_max;
   A = 0;
   c = 0;
   Mode_timer.reset();
 }
 
-int Diffence::get_A(){
+int Defense::get_A(){
   return A;
 }
 
-byte* Diffence::get_flag(){
+byte* Defense::get_flag(){
   return_num[0] = ball.vec_velocity.return_magnitude();
   return_num[1] = Stop_flag;
   return_num[2] = A;
@@ -19,7 +19,7 @@ byte* Diffence::get_flag(){
   return return_num;
 }
 
-void Diffence::defence(){
+void Defense::defence(){
   angle go_ang(ball.ang,true);         //進む角度のオブジェクト
 
   float AC_val = 100;                  //姿勢制御の出力

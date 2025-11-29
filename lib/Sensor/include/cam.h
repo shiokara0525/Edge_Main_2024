@@ -1,7 +1,7 @@
 #pragma once
 
 #include<timer.h>
-#include<move_ave\MA.h>
+#include"MA.h"
 
 
 #define BLUE 0

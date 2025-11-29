@@ -1,10 +1,10 @@
 #pragma once
 
-#include <timer.h>
+#include "timer.h"
 #include <Arduino.h>
-#include <Angle\angle.h>
-#include <Vector\myVector.h>
-#include <state/state.h>
+#include "angle.h"
+#include "myVector.h"
+#include "state.h"
 #define Long 5
 
 class LINE{
@@ -46,7 +46,6 @@ public:
     int firstDir_flag = 0;
 
 private:
-    double PI = 3.1415926535897932384626; //円周率
     int A = 0;
     timer timer1; //タイマーの宣言
 };

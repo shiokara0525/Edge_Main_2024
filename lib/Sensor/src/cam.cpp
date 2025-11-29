@@ -1,4 +1,4 @@
-#include<Cam\Cam.h>
+#include"cam.h"
 
 
 Cam::Cam(int flag){

@@ -1,4 +1,4 @@
-#include<motor_a\motor_a.h>
+#include"motor.h"
 
 
 

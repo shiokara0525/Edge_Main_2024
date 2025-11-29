@@ -1,9 +1,9 @@
 #pragma once
 
-#include<Angle\angle.h>
-#include<move_ave\MA.h>
-#include<line_include\line.h>
-#include<vector.h>
+#include"angle.h"
+#include"MA.h"
+#include"line.h"
+#include"myVector.h"
 #define motor_max 3     //移動平均で使う配列の大きさ
 
 class motor_attack{

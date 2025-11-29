@@ -1,4 +1,4 @@
-#include<Attack.h>
+#include"Attack.h"
 
 
 void Attack::available_set(int *check_val){ //変数を受け取ったり三次関数を求める関数

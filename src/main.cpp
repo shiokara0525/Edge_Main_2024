@@ -1,17 +1,17 @@
 #include <Arduino.h>
 
-#include<motor_a\motor_a.h>
-#include<AC\ac.h>
-#include<Ball_senser\ball.h>
-#include<line_include\line.h>
-#include<move_ave\MA.h>
-#include<timer.h>
-#include<Cam\Cam.h>
-#include<Kicker\kicker.h>
-#include<Vector\myVector.h>
+#include"motor.h"
+#include"ac.h"
+#include"ball.h"
+#include"line.h"
+#include"MA.h"
+#include"timer.h"
+#include"cam.h"
+#include"kicker.h"
+#include"myVector.h"
 
-#include<Attack.h>
-#include<defence.h>
+#include"attack.h"
+#include"defense.h"
 
 AC ac;
 Cam cam_front(3);  //前ゴール
@@ -20,13 +20,12 @@ BALL ball;
 LINE line;
 
 Attack attack;     //アタッカー動作時の状態判断のクラス
-Diffence defence;  //ディフェンス動作時の状態判断のクラス
+Defense defence;  //ディフェンス動作時の状態判断のクラス
 
 Kicker kicker;     //キッカー動作のクラス
 
 timer Ball_period;
 timer Line_period;
-
 timer Main_timer;
 timer Mode_timer;
 timer ball_Get;

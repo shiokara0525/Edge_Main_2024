@@ -1,4 +1,4 @@
-#include<move_ave\MA.h>
+#include"MA.h"
 
 
 void MA::setLenth(int lenth){
