@@ -1,15 +1,15 @@
 #pragma once
 
 #define DELTA_T 0.025
-#define BALL_MAX_NUM 100
+#define Ball_MAX_NUM 100
 #include <Arduino.h>
 #include"MA.h"
 #include"myVector.h"
 #include"state.h"
 
-class BALL{
+class Ball_control{
     public:
-        BALL();
+        Ball_control();
         int getBallposition();
         void print();
         void begin();

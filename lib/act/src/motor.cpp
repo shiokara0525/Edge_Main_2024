@@ -2,13 +2,13 @@
 
 
 
-motor_attack::motor_attack(){
+Motor_control::Motor_control(){
   for(int i = 0; i < 5; i++){
     pinMode(PWM_p[i][0],OUTPUT);
     pinMode(PWM_p[i][1],OUTPUT);
   }
   for(int i = 0; i < 4; i++){
-    Motor[i].setLenth(motor_max);
+    Motor_MA[i].setLenth(motor_max);
   }
   for(int i = 2; i < 12; i++){
     analogWriteFrequency(i,90000);
@@ -18,7 +18,7 @@ motor_attack::motor_attack(){
 
 
 
-void motor_attack::moveMotor(Vector2D vec_,int speed,double ac_val,int flag){
+void Motor_control::moveMotor(Vector2D vec_,int speed,double ac_val,int flag){
   Vector2D vec(vec_.normalize());
   double h = 0;
   double Mval[4] = {0,0,0,0};  //モーターの値×4
@@ -60,7 +60,7 @@ void motor_attack::moveMotor(Vector2D vec_,int speed,double ac_val,int flag){
 
 
 
-void motor_attack::moveMotor_L(angle ang,int val,double ac_val,LINE line){  //モーター制御する関数
+void Motor_control::moveMotor_L(angle ang,int val,double ac_val,Line_control line){  //モーター制御する関数
   double g = 0;                //モーターの最終的に出る最終的な値の比の基準になる値
   double h = 0;
   double Mval[4] = {0,0,0,0};  //モーターの値×4
@@ -81,7 +81,7 @@ void motor_attack::moveMotor_L(angle ang,int val,double ac_val,LINE line){  //�
   for(int i = 0; i < 4; i++){  //移動平均求めるゾーンだよ
     Mval[i] /= g;  //モーターの値を制御(常に一番大きい値が1になるようにする)
 
-    Mval[i] = Motor[i].demandAve(Mval[i]);
+    Mval[i] = Motor_MA[i].demandAve(Mval[i]);
 
     if(abs(Mval[i]) > h){  //絶対値が一番高い値だったら
       h = abs(Mval[i]);    //一番大きい値を代入
@@ -101,7 +101,7 @@ void motor_attack::moveMotor_L(angle ang,int val,double ac_val,LINE line){  //�
 }
 
 
-void motor_attack::moveMotor_0(angle ang,int val,double ac_val,int flag){
+void Motor_control::moveMotor_0(angle ang,int val,double ac_val,int flag){
   double h = 0;
   double Mval[4] = {0,0,0,0};  //モーターの値×4
   double max_val = val;        //モーターの値の上限値
@@ -140,14 +140,14 @@ void motor_attack::moveMotor_0(angle ang,int val,double ac_val,int flag){
 }
 
 
-void motor_attack::motor_ac(float ac_val){
+void Motor_control::motor_ac(float ac_val){
   for(int i = 0; i < 4; i++){
     Moutput(i,ac_val);
   }
 }
 
 
-void motor_attack::motor_0(){  //モーターの値を0にする関数
+void Motor_control::motor_0(){  //モーターの値を0にする関数
   for(int i = 0; i < 4; i++){
     Moutput(i,0);
   }
@@ -155,7 +155,7 @@ void motor_attack::motor_0(){  //モーターの値を0にする関数
 
 
 
-float motor_attack::Moutput(int i,int Mval){
+float Motor_control::Moutput(int i,int Mval){
   if(NoneM_flag == 1){
     Mval = 0;
   }
@@ -192,7 +192,7 @@ float motor_attack::Moutput(int i,int Mval){
 
 
 
-void motor_attack::Moutput_all(){
+void Motor_control::Moutput_all(){
   for(int i = 0; i < 4; i++){
     Moutput(i,output[i]);
   }

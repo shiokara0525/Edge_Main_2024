@@ -9,6 +9,7 @@
 #include"cam.h"
 #include"kicker.h"
 #include"myVector.h"
+#include"ps4.h"
 
 #include"attack.h"
 #include"defense.h"
@@ -16,13 +17,14 @@
 AC ac;
 Cam cam_front(3);  //前ゴール
 Cam cam_back(4);   //後ろゴール
-BALL ball;
-LINE line;
+Ball_control g_ball;
+Line_control line;
 
 Attack attack;     //アタッカー動作時の状態判断のクラス
 Defense defence;  //ディフェンス動作時の状態判断のクラス
 
 Kicker kicker;     //キッカー動作のクラス
+Motor_control g_motor; //モーター動作のクラス
 
 timer Ball_period;
 timer Line_period;
@@ -32,7 +34,7 @@ timer ball_Get;
 timer line_Get;
 timer ESP_send;
 
-motor_attack MOTOR; //モーター動作のクラス
+
 
 int Mode = 0;
 int Mode_old = 999;
@@ -67,7 +69,7 @@ void setup(){
   Serial.begin(9600);
   Serial7.begin(115200);
 
-  ball.begin();
+  g_ball.begin();
   line.begin();
   kicker.setup();
   cam_front.begin();
@@ -81,11 +83,11 @@ void setup(){
 void loop(){
   Main_timer.reset();
   if(2500 < Line_period.read_us()){
-    line.getLINE_Vec();
+    line.getLine_Vec();
     Line_period.reset();
   }
   if(2500 < Ball_period.read_us()){
-    ball.getBallposition();
+    g_ball.getBallposition();
     // Serial.print(" Ball ");
     // Serial.print(Ball_period.read_ms());
     // Serial.println();
@@ -98,7 +100,7 @@ void loop(){
   if(Mode == 0){
     if(Mode != Mode_old){
       Mode_old = Mode;
-      MOTOR.motor_0();
+      g_motor.motor_0();
       Mode_timer.reset();
       line_on = 0;
       kicker.stop();
@@ -148,83 +150,26 @@ void loop(){
     if(testMode == 0){
       angle ang(0,true);
       float AC_val = ac.getAC_val();
-      MOTOR.moveMotor_0(ang,val_max,AC_val,0);
+      g_motor.moveMotor_0(ang,val_max,AC_val,0);
     }
     else if(testMode == 1){
       for(int i = 0; i < 4; i++){
-        MOTOR.Moutput(i,255);
+        g_motor.Moutput(i,255);
         delay(500);
-        MOTOR.Moutput(i,0);
+        g_motor.Moutput(i,0);
         delay(100);
       }
     }
     else if(testMode == 3){
       float AC_val = ac.getAC_val();
-      MOTOR.motor_ac(AC_val);
+      g_motor.motor_ac(AC_val);
     }
     else if(testMode == 4){
-      MOTOR.motor_0();
+      g_motor.motor_0();
       kicker.TEST_();
     }
     else if(testMode == 5){
-      float AC_val = ac.getAC_val();
-      int kick_ = 0;
-      angle go_ang(0,true);
-      if(10 < PS4R_r){
-        ac.dir_target = ac.first + PS4R_theta;
-        AC_val = ac.getAC_val() * 2;
-        if(80 < AC_val){
-          AC_val = 80;
-        }
-        else if(AC_val < -80){
-          AC_val = -80;
-        }
-        MOTOR.motor_ac(AC_val);
-      }
-      else if(10 < PS4_r){
-        go_ang = PS4_theta;
-        if(abs(PS4_theta - ball.ang) < 45){
-          go_ang = ball.ang;
-        }
-
-        if(line.LINE_on){
-          go_ang = degrees(line.vec_go.return_arg());
-        }
-        MOTOR.moveMotor_0(go_ang,PS4_r * 1.5,AC_val,0);
-      }
-      else{
-        MOTOR.motor_ac(AC_val);
-      }
-
-      // Serial.print(" go_ang : ");
-      // Serial.print(go_ang.degree);
-      // Serial.print(" PS4_theta : ");
-      // Serial.print(PS4_theta);
-      // Serial.print(" PS4_r : ");
-      // Serial.print(PS4_r);
-      // Serial.print(" ac : ");
-      // Serial.print(AC_val);
-      // ac.print();
-      // Serial.print(" Circle : ");
-      // Serial.print(PS4_Circle);
-      // line.print();
-      // Serial.println();
-
-      // if(PS4_Circle){
-      //   kick_ = 1;
-      //   PS4_Circle = 0;
-      // }
-
-      // if(PS4_Square){
-      //   ac.dir_target = ac.first;
-      //   PS4_Square = 0;
-      // }
-
-      if(200 < ball.is_get.readStateTimer(1)){
-        kick_ = 1;
-      }
-      
-      kicker.run(kick_);
+      control_ps4();
     }
   }
 
@@ -232,7 +177,7 @@ void loop(){
     if(Mode != Mode_old){
       Mode_old = Mode;
       kicker.stop();
-      MOTOR.motor_0();
+      g_motor.motor_0();
     }
   }
 
@@ -242,18 +187,18 @@ void loop(){
       kicker.stop();
 
     }
-    MOTOR.motor_0();
+    g_motor.motor_0();
   }
-  // ball.print();
+  // g_ball.print();
   // Serial.print(" V : ");
-  // ball.vec_velocity.print();
+  // g_ball.vec_velocity.print();
   // Serial.print(" | A : ");
-  // ball.vec_acc.print();
+  // g_ball.vec_acc.print();
   // Serial.println();
   // Serial.print(">ball_V:");
-  // Serial.println(ball.vec_velocity.getMagnitude());
+  // Serial.println(g_ball.vec_velocity.getMagnitude());
   // Serial.print(">ball_A:");
-  // Serial.println(ball.vec_acc.getMagnitude());
+  // Serial.println(g_ball.vec_acc.getMagnitude());
   // Serial.print(" | ");
   // line.print();
   // cam_front.print();
@@ -263,7 +208,7 @@ void loop(){
   // Serial.print(Main_timer.read_us());
   // line.print_2();
   // Serial.println();
-  // ball.vec_down.print();
+  // g_ball.vec_down.print();
   // Serial.print(" setup : ");
   // Serial.print(attack.setplay_flag);
   // ac.print();
@@ -281,14 +226,14 @@ void sendtoESP(const char* message){
   if(strcmp(message,"START") == 0){
     flag = 1;
   }
-  else if(strcmp(message,"BALL") == 0){
+  else if(strcmp(message,"Ball") == 0){
     flag = 2;
-    send[0] = ball.vec.return_x();
-    send[1] = ball.vec.return_y();
+    send[0] = g_ball.vec.return_x();
+    send[1] = g_ball.vec.return_y();
   }
-  else if(strcmp(message,"LINE") == 0){
+  else if(strcmp(message,"Line") == 0){
     flag = 3;
-    if(line.LINE_on){
+    if(line.Line_on){
       send[0] = line.vec.return_x() * 100;
       send[1] = line.vec.return_y() * 100;
     }
@@ -296,7 +241,7 @@ void sendtoESP(const char* message){
       send[0] = 0;
       send[1] = 0;
     }
-    // Serial.print(" LINE send ");
+    // Serial.print(" Line send ");
     // line.print();
     // line.vec.print();
   }
@@ -338,7 +283,7 @@ void sendtoESP(const char* message){
       send[1] = 0;
     }
   }
-  else if(strcmp(message,"LINE_ALL") == 0){
+  else if(strcmp(message,"Line_ALL") == 0){
     flag = 9;
     for(int i = 0; i < 4; i++){
       send_num[i] = line.data_byte[i];
@@ -349,9 +294,9 @@ void sendtoESP(const char* message){
     // }
     // Serial.println();
   }
-  else if(strcmp(message,"BALL_CATCH") == 0){
+  else if(strcmp(message,"Ball_CATCH") == 0){
     flag = 10;
-    send[0] = ball.catch_val;
+    send[0] = g_ball.catch_val;
   }
   else if(strcmp(message,"NEOPIXEL_A") == 0){
     flag = 11;
@@ -475,16 +420,16 @@ void serialEvent7(){
       Serial8.write(1);
       Serial8.write(37);
       if(line_send_count == 0){
-        sendtoESP("LINE");
+        sendtoESP("Line");
         line_send_count = 1;
       }
       else{
-        sendtoESP("LINE_ALL");
+        sendtoESP("Line_ALL");
         line_send_count = 0;
       }
     }
     else if(data_int == 50){
-      sendtoESP("BALL");
+      sendtoESP("Ball");
     }
     else if(data_int == 80){
       if(goal_send_count == 0){
@@ -501,7 +446,7 @@ void serialEvent7(){
       // sendtoESP("CAM_BACK");
     }
     else if(data_int == 90){
-      sendtoESP("BALL_CATCH");
+      sendtoESP("Ball_CATCH");
     }
   }
   else if(data[1] == 3){
@@ -519,10 +464,10 @@ void serialEvent7(){
     }
   }
   else if(data[1] == 5){
-    ball.get_th = data_int;
+    g_ball.get_th = data_int;
   }
   else if(data[1] == 6){
-    MOTOR.NoneM_flag = data_int;
+    g_motor.NoneM_flag = data_int;
   }
   else if(data[1] == 7){
     ac.getnowdir();
@@ -749,7 +694,7 @@ void serialEvent6(){
   }
 
   if(read[0] == 0xFF && read[11] == 0xAA){
-    ball.get_data(read);
+    g_ball.get_data(read);
     // Serial.println(ball_Get.read_us());
   }
   // ball_Get.reset();

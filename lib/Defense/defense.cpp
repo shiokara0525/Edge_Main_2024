@@ -12,7 +12,7 @@ int Defense::get_A(){
 }
 
 byte* Defense::get_flag(){
-  return_num[0] = ball.vec_velocity.return_magnitude();
+  return_num[0] = g_ball.vec_velocity.return_magnitude();
   return_num[1] = Stop_flag;
   return_num[2] = A;
   return_num[3] = A_15_flag; 
@@ -20,7 +20,7 @@ byte* Defense::get_flag(){
 }
 
 void Defense::defence(){
-  angle go_ang(ball.ang,true);         //進む角度のオブジェクト
+  angle go_ang(g_ball.ang,true);         //進む角度のオブジェクト
 
   float AC_val = 100;                  //姿勢制御の出力
   int max_val = go_val;                //進む出力
@@ -35,7 +35,7 @@ void Defense::defence(){
   /*---------------------------------------------------------状況判断ステート--------------------------------------------------------*/
 
 
-  if(back_Flag == 1 && line.LINE_on == 0){  //角度がある程度あるかつラインの外だからゴールのほうに戻るよ
+  if(back_Flag == 1 && line.Line_on == 0){  //角度がある程度あるかつラインの外だからゴールのほうに戻るよ
     A = 15;
     A_15_flag = 1;
     c = 1;
@@ -45,8 +45,8 @@ void Defense::defence(){
 
 
   if(c == 0){  //平常時どうするか判定
-    if(line.LINE_on == 1){
-      if(ball.flag == 0){  //ボールがないまたはゴールの端にいるときとまる
+    if(line.Line_on == 1){
+      if(g_ball.flag == 0){  //ボールがないまたはゴールの端にいるときとまる
         A = 5;
       }
       else{
@@ -87,7 +87,7 @@ void Defense::defence(){
     int go_flag = 0;
     int side_stop_flag = 0; //ゴールが後ろにないから横に進むフラグ
     double go_border[2];  //ボールの角度によって進む方向を変えるためのボーダーの変数(ラインに対して垂直な直線で進む角度の区分を分けるイメージ)
-    angle balldir(ball.ang,true);  //ボールの角度を入れるオブジェクト
+    angle balldir(g_ball.ang,true);  //ボールの角度を入れるオブジェクト
     Lside_A = 0;
 
     if(2 < line.num){
@@ -124,11 +124,11 @@ void Defense::defence(){
       M_flag = 3;
     }
     else if(115 < abs(go_ang.degree)){
-      MOTOR.line_val = 1.5;
+      g_motor.line_val = 1.5;
       max_val -= 60;
     }
     else if(abs(go_ang.degree) < 60){  //前めに進むとき
-      MOTOR.line_val = 2;
+      g_motor.line_val = 2;
       max_val -= 60;
       if(cam_back.on && cam_back.Size < 20){
         Lside_A = 1;
@@ -138,7 +138,7 @@ void Defense::defence(){
       }
     }
     else{                              //横に進むとき
-      MOTOR.line_val = 1.0;
+      g_motor.line_val = 1.0;
       if(go_ang.degree < 0){
         gotoSide_flag = 1;
       }
@@ -156,7 +156,7 @@ void Defense::defence(){
         side_stop_flag = 1;
       }
       else{
-        if(cam_back.senter && 135 < abs(ball.ang) && abs(ball.ang) < 172){
+        if(cam_back.senter && 135 < abs(g_ball.ang) && abs(g_ball.ang) < 172){
           M_flag = 0;
         }
       }
@@ -165,9 +165,9 @@ void Defense::defence(){
     // Serial.println(go_ang.degree);
 
     Center_A = 0;
-    ball_fast.enterState(ball.vec_velocity.return_magnitude() > 24);
+    ball_fast.enterState(g_ball.vec_velocity.return_magnitude() > 24);
     for(int i = 0; i < 2; i++){
-      int dif_val = abs(ball.ang - go_border[i]);
+      int dif_val = abs(g_ball.ang - go_border[i]);
       if(dif_val < stop_range && back_F == 0 && side_stop_flag == 0){  //正面方向にボールがあったら停止するよ
         if(ball_fast.readStateTimer(0) < 100){
           Stop_flag = 2;  //ボールの速度を原因にストップしてないフラグ
@@ -208,7 +208,7 @@ void Defense::defence(){
     //   c = 1;
     // }
 
-    if(BALL_MAX_NUM * 1.25 < ball.far && abs(ball.ang) < 30){  //ぼーるが近くにあったら小突くやつ
+    if(Ball_MAX_NUM * 1.25 < g_ball.far && abs(g_ball.ang) < 30){  //ぼーるが近くにあったら小突くやつ
       Center_A = 3;
     }
 
@@ -262,23 +262,23 @@ void Defense::defence(){
       line_none_flag = 0;
     }
 
-    go_ang = abs(ball.ang);
+    go_ang = abs(g_ball.ang);
 
-    go_ang = go_ang.degree * (ball.ang < 0 ? -1 : 1);
+    go_ang = go_ang.degree * (g_ball.ang < 0 ? -1 : 1);
     M_flag = 2;
     max_val -= 30;
 
-    if(!line.LINE_on){
+    if(!line.Line_on){
       line_none_flag = 1;
     }
 
-    if(300 < Timer.read_ms() && ball.ball_get){
+    if(300 < Timer.read_ms() && g_ball.ball_get){
       A = 13;
       c = 1;
     }
     
-    if(!ball.ball_get){
-      if(350 < Timer.read_ms() && line.LINE_on && line_none_flag && cam_back.Size < 40){
+    if(!g_ball.ball_get){
+      if(350 < Timer.read_ms() && line.Line_on && line_none_flag && cam_back.Size < 40){
         A = 15;
         A_15_flag = 3;
         c = 1;
@@ -291,7 +291,7 @@ void Defense::defence(){
         Serial.println(" !!! 5 !!! ");
       }
     }
-    if(45 < abs(ball.ang)){
+    if(45 < abs(g_ball.ang)){
       A = 15;
       A_15_flag = 7;
       Serial.println(" !!! 6 !!! ");
@@ -309,7 +309,7 @@ void Defense::defence(){
     M_flag = 2;
     AC_flag = 1;
 
-    if(!line.LINE_on){
+    if(!line.Line_on){
       line_none_flag = 1;
     }
 
@@ -317,7 +317,7 @@ void Defense::defence(){
       kick_ = 1;
     }
 
-    if(line.LINE_on){
+    if(line.Line_on){
       if(cam_back.Size < 20 && abs(abs(degrees(line.vec_first.return_arg())) - 90) < 20){
         A = 15;
         A_15_flag = 5;
@@ -328,7 +328,7 @@ void Defense::defence(){
         Serial.println(" !!! 2 !!! ");
       }
     }
-    else if((500 < Timer.read_ms()) && line.LINE_on == 0 && 90 < abs(line.ang_old)){
+    else if((500 < Timer.read_ms()) && line.Line_on == 0 && 90 < abs(line.ang_old)){
       A = 15;
       A_15_flag = 6;
       Serial.println(" !!! 3 !!! ");
@@ -367,13 +367,13 @@ void Defense::defence(){
     }
 
     if(line_F == 1){
-      if(line.LINE_on == 0){
+      if(line.Line_on == 0){
         line_F++;
       }
       // digitalWrite(LED,LOW);
     }
     if(line_F == 2){
-      if(line.LINE_on == 1 && 200 < Timer.read_ms()){
+      if(line.Line_on == 1 && 200 < Timer.read_ms()){
         line_F++;
       }
       // digitalWrite(LED,HIGH);
@@ -443,7 +443,7 @@ void Defense::defence(){
 
   if(30 < abs(ac.dir) && A != 13){
     AC_val = ac.getAC_val() * 1.5;
-    if(line.LINE_on == 0){
+    if(line.Line_on == 0){
       if(abs(line.ang_old) < 90){
         back_Flag = 0;
       }
@@ -453,7 +453,7 @@ void Defense::defence(){
       }
     }
     else{
-      if(ball.ball_get){
+      if(g_ball.ball_get){
         if(abs(line.ang_old) < 90){
           back_Flag = 0;
         }
@@ -480,21 +480,21 @@ void Defense::defence(){
 
 
   if(M_flag == 1){
-    MOTOR.moveMotor_L(go_ang,max_val,AC_val,line);
+    g_motor.moveMotor_L(go_ang,max_val,AC_val,line);
   }
   else if(M_flag == 0){
-    MOTOR.motor_ac(AC_val);
+    g_motor.motor_ac(AC_val);
   }
   else if(M_flag == 2){
     if(AC_flag){
-      MOTOR.moveMotor_0(go_ang,max_val,AC_val,1);
+      g_motor.moveMotor_0(go_ang,max_val,AC_val,1);
       // cam_front.print();
     }
     else{
-      MOTOR.moveMotor_0(go_ang,max_val,AC_val,0);
+      g_motor.moveMotor_0(go_ang,max_val,AC_val,0);
     }
   }
   else if(M_flag == 3){
-    MOTOR.motor_0();
+    g_motor.motor_0();
   }
 }

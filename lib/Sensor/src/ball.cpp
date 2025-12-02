@@ -1,6 +1,6 @@
 #include"ball.h"
 
-BALL::BALL(){
+Ball_control::Ball_control(){
     ball_catch_MA.setLenth(20);
     for(int i = 0; i < 4; i++){
         ball_down[i].setLenth(10);
@@ -15,12 +15,12 @@ BALL::BALL(){
 }
 
 
-void BALL::begin(){
+void Ball_control::begin(){
     Serial8.begin(115200);
 }
 
 
-int BALL::getBallposition(){
+int Ball_control::getBallposition(){
     unsigned int contain[4];
 
     contain[0] = (uint16_t(data_byte[0]) << 8);
@@ -82,7 +82,7 @@ int BALL::getBallposition(){
 
 
 
-void BALL::print(){
+void Ball_control::print(){
     Serial.print(" ang : ");
     Serial.print(ang);
     Serial.print(" far : ");

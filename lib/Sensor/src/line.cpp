@@ -1,10 +1,10 @@
 #include"line.h"
 
 
-LINE::LINE(){
+Line_control::Line_control(){
 }
 
-void LINE::begin(){
+void Line_control::begin(){
   Serial6.begin(115200);
   for(int i = 0; i < 24; i++){
     ele[i].set_polar(15.0 * i - 180, 1.0);
@@ -12,7 +12,7 @@ void LINE::begin(){
 }
 
 
-int LINE::getLINE_Vec() { //ラインのベクトル(距離,角度)を取得する関数
+int Line_control::getLine_Vec() { //ラインのベクトル(距離,角度)を取得する関数
   Vector2D vec_sum;
   Vector2D vec_ave;
   uint8_t Line_byte[4] = {data_byte[0],data_byte[1],data_byte[2],data_byte[3]};
@@ -98,28 +98,28 @@ int LINE::getLINE_Vec() { //ラインのベクトル(距離,角度)を取得す�
   num = block_num;
   ang = vec_ave.return_azimuth();
   if(num == 0){
-    LINE_on = 0;
+    Line_on = 0;
   }
   else{
-    LINE_on = 1;
+    Line_on = 1;
     ang_old = ang;
   }
 
-  LINE_change = 0;
-  if(LINE_on == 0){
-    if(LINE_on != LINE_on_old){
-      LINE_on_old = LINE_on;
-      LINE_change = -1;
+  Line_change = 0;
+  if(Line_on == 0){
+    if(Line_on != Line_on_old){
+      Line_on_old = Line_on;
+      Line_change = -1;
     }
     line_state.enterState(0);
     vec.set_polar(0,0);
     vec_go.set_coodinate(0,0);
   }
-  else if(LINE_on == 1){
+  else if(Line_on == 1){
     vec = vec_ave;
-    if(LINE_on != LINE_on_old){
-      LINE_on_old = LINE_on;
-      LINE_change = 1;
+    if(Line_on != Line_on_old){
+      Line_on_old = Line_on;
+      Line_change = 1;
       firstDir_flag = switchLineflag(ang);
       vec_first = vec;
       num_first = num;
@@ -144,11 +144,11 @@ int LINE::getLINE_Vec() { //ラインのベクトル(距離,角度)を取得す�
     // Serial.print(degrees(vec_go.getAngle()));
     // Serial.println();
   }
-  return LINE_on;
+  return Line_on;
 }
 
 
-int LINE::switchLineflag(float line_dir){
+int Line_control::switchLineflag(float line_dir){
   angle linedir(line_dir,true);
   linedir.to_range(-15,false);
   for(int i = 0; i < 12; i++){  //角度を12つに区分して、それぞれどの区分にいるか判定する
@@ -161,7 +161,7 @@ int LINE::switchLineflag(float line_dir){
 }
 
 
-float LINE::decideGoang(angle linedir,int line_flag){
+float Line_control::decideGoang(angle linedir,int line_flag){
   float goang = 0;
   linedir.to_range(-15,false);
   for(int i = 0; i < 12; i++){  //角度を12つに区分して、それぞれどの区分にいるか判定する
@@ -173,7 +173,7 @@ float LINE::decideGoang(angle linedir,int line_flag){
 }
 
 
-double LINE::line_switch(int i,double ang,int line_flag){  //ラインを踏みこしてるときの処理とか判定とか書いてあるよ
+double Line_control::line_switch(int i,double ang,int line_flag){  //ラインを踏みこしてるときの処理とか判定とか書いてあるよ
   A = 0;
   angle go_(i*30-180,true);
   if(line_flag <= 3){
@@ -202,7 +202,7 @@ double LINE::line_switch(int i,double ang,int line_flag){  //ラインを踏み�
 
 
 
-void LINE::print(){
+void Line_control::print(){
   // Serial.print(" 個数 : ");
   // Serial.print(num);
   // Serial.print(" 角度 : ");
@@ -225,7 +225,7 @@ void LINE::print(){
 }
 
 
-void LINE::print_2(){
+void Line_control::print_2(){
   for(int i = 0; i < 27; i++){
     Serial.print(" ");
     Serial.print(data_on[i]);

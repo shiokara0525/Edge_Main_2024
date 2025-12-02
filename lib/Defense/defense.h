@@ -12,9 +12,9 @@
 extern AC ac;
 extern Cam cam_front;
 extern Cam cam_back;
-extern BALL ball;
-extern LINE line;
-extern motor_attack MOTOR;
+extern Ball_control g_ball;
+extern Line_control line;
+extern Motor_control g_motor;
 extern Kicker kicker;
 
 extern int ac_tirget;

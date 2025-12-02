@@ -6,11 +6,11 @@
 #include"myVector.h"
 #define motor_max 3     //移動平均で使う配列の大きさ
 
-class motor_attack{
+class Motor_control{
     public:
         int output[4] = {0,0,0,0};
-        motor_attack();
-        void moveMotor_L(angle ang,int val,double ac_val,LINE line);
+        Motor_control();
+        void moveMotor_L(angle ang,int val,double ac_val,Line_control line);
         void moveMotor_0(angle ang,int val,double ac_val,int flag);
         void moveMotor(Vector2D vec_,int speed,double ac_val,int flag);
         void motor_0();
@@ -25,5 +25,5 @@ class motor_attack{
         };
         double mSin[4] = {1,1,-1,-1};  //行列式のsinの値
         double mCos[4] = {1,-1,-1,1};  //行列式のcosの値
-        MA Motor[4];
+        MA Motor_MA[4];
 };
